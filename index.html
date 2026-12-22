@@ -184,7 +184,7 @@ dialog::backdrop{background:#06303acc}
   <div class="grid" id="grid"></div>
   <div class="morewrap"><button class="btn grey" id="more" type="button" hidden></button></div>
 </main>
-<footer>تعمل بدون إنترنت. البيانات محفوظة على جهازك فقط. خد نسخة احتياطية من وقت لوقت.</footer>
+
 
 <dialog id="dv"><div class="dh" id="dvh"></div><div class="db" id="dvb"></div>
 <div class="df"><button class="btn word" id="dvw" type="button">النص Word</button><button class="btn pdf" id="dvp" type="button">الأصل PDF</button><span class="spacer"></span><button class="btn grey" id="dvc" type="button">إغلاق</button></div></dialog>
@@ -620,6 +620,52 @@ window.__lib={items:function(){return items},exportDoc:function(l){return docHtm
 
 rebuild();render(true);
 syncPdf().then(function(ch){if(ch)render()});
+</script>
+<style>
+#tools{position:fixed;left:10px;bottom:calc(10px + env(safe-area-inset-bottom,0px));z-index:40;display:flex;gap:6px}
+#tools button{width:44px;height:44px;border-radius:50%;border:2px solid #c8892b;background:#06303a;color:#fff;font-weight:700}
+html.dark{color-scheme:dark;--ink:#e8eef0;--paper:#0d1a20;--card:#14262e;--line:#2c434d;--mute:#a9bcc4;--teal:#1b8296}
+html.dark body{background-image:none}
+html.dark .stickybar{background:#0d1a20f2}
+html.dark :is(.sbox input[type=search],select,input,textarea,.chip:not(.on),dialog){background:#14262e;color:#e8eef0}
+html.dark :is(.countbar,details.more summary,.chip:not(.on)){color:#7fd0e0}
+html.dark .btn.grey{background:#263c46;color:#e8eef0}
+</style>
+<div id="tools">
+<button type="button" id="tDark" aria-label="الوضع الليلي">🌙</button>
+<button type="button" id="tBig" aria-label="تكبير الخط">أ+</button>
+<button type="button" id="tSmall" aria-label="تصغير الخط">أ-</button>
+<button type="button" id="tShare" aria-label="مشاركة الموقع">🔗</button>
+</div>
+<script>
+(function(){
+var r=document.documentElement,g=function(k){try{return localStorage.getItem(k)}catch(e){return null}},s=function(k,v){try{localStorage.setItem(k,v)}catch(e){}};
+var size=+g('ui-size')||18;r.style.fontSize=size+'px';
+if(g('ui-dark')==='1')r.classList.add('dark');
+document.getElementById('tDark').onclick=function(){s('ui-dark',r.classList.toggle('dark')?'1':'0')};
+function z(d){size=Math.min(24,Math.max(15,size+d));r.style.fontSize=size+'px';s('ui-size',size)}
+document.getElementById('tBig').onclick=function(){z(1)};
+document.getElementById('tSmall').onclick=function(){z(-1)};
+document.getElementById('tShare').onclick=function(){var u=location.href,b=this;
+if(navigator.share)navigator.share({title:document.title,url:u}).catch(function(){});
+else if(navigator.clipboard)navigator.clipboard.writeText(u).then(function(){b.textContent='✓';setTimeout(function(){b.textContent='🔗'},1500)})};
+})();
+</script>
+<script>
+(function(){
+var f=document.querySelector('#dv .df');if(!f||document.getElementById('dvcopy'))return;
+function mk(id,label){var b=document.createElement('button');b.type='button';b.id=id;b.className='btn grey';b.textContent=label;f.insertBefore(b,f.firstChild);return b}
+function txt(){return (document.getElementById('dvh').innerText+'\n\n'+document.getElementById('dvb').innerText).trim()}
+var c=mk('dvcopy','نسخ النص');
+c.onclick=function(){function msg(t){c.textContent=t;setTimeout(function(){c.textContent='نسخ النص'},1800)}
+ if(!navigator.clipboard){msg('النسخ غير متاح');return}
+ navigator.clipboard.writeText(txt()).then(function(){msg('تم النسخ ✓')},function(){msg('تعذر النسخ')})};
+mk('dvwa','واتساب').onclick=function(){var t=txt();if(t.length>1500)t=t.slice(0,1500)+'…';
+ window.open('https://wa.me/?text='+encodeURIComponent(t+'\n\n'+location.href.split('#')[0]),'_blank','noopener')};
+var l=document.createElement('link');l.rel='icon';
+l.href='data:image/svg+xml,'+encodeURIComponent('<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 100 100"><text y=".9em" font-size="90">📚</text></svg>');
+document.head.appendChild(l);
+})();
 </script>
 </body>
 </html>
